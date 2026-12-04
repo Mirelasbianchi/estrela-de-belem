@@ -15,6 +15,8 @@ voando por Nazaré, pelas montanhas da Judeia e por Belém em **3 capítulos**:<
 ![Sem instalação](https://img.shields.io/badge/sem_instala%C3%A7%C3%A3o-sem_build-0e1838?style=for-the-badge&labelColor=0e1838&color=c99b3a)
 ![Celular e computador](https://img.shields.io/badge/celular_e_computador-%E2%9C%A6-0e1838?style=for-the-badge&labelColor=0e1838&color=c99b3a)
 
+### [▶ Jogar agora](https://mirelasbianchi.github.io/estrela-de-belem/)
+
 [Como jogar](#-como-jogar) · [Capítulos](#-os-3-capítulos) · [Personagens](#-personagens) · [Final da jornada](#-o-final-da-jornada) · [Rodar localmente](#-rodar-localmente)
 
 </div>
@@ -215,7 +217,7 @@ python serve.py
 
 Depois abra **http://localhost:8123/jogo/**. O `serve.py` desliga o cache, então o navegador sempre carrega a versão mais nova dos arquivos.
 
-> Como o jogo é só HTML, CSS e JavaScript, ele também pode ser publicado direto no GitHub Pages ou em qualquer hospedagem de arquivos estáticos.
+> O jogo está publicado no GitHub Pages: **https://mirelasbianchi.github.io/estrela-de-belem/**. Cada push na branch `main` atualiza o link em 1 ou 2 minutos.
 
 ---
 
