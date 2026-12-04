@@ -5,6 +5,7 @@ import { itemModel, animateQuad } from '../models.js';
 import { CHAPTERS, LAST, ALL_PIECES, CANDLE_NAMES, litCandles, christLit, pieceList } from '../chapters.js';
 import { wreathSVG } from '../ui.js';
 import { presepioSVG, downloadCard } from '../presepio.js';
+import { isEN } from '../i18n.js';
 
 
 export function kit(ctx, n) {
@@ -100,7 +101,11 @@ export function kit(ctx, n) {
     sfx.done();
     const ord = i => `${i + 1}ª`;
     const cs = ch.candles;
-    const candle = cs.length
+    const CANDLE_EN = ['of hope', 'of peace', 'of joy', 'of love'], ordEN = i => ['1st', '2nd', '3rd', '4th'][i];
+    const candle = isEN() ? (cs.length
+      ? (first ? `${cs.map((i, j) => `${j ? 'the' : 'The'} <b>${ordEN(i)} Advent candle</b>, the candle ${CANDLE_EN[i]}`).join(', and ')}, ${cs.length > 1 ? 'are' : 'is'} now lit.` : `The ${cs.map(ordEN).join(' and ')} Advent candles are still lit.`)
+      : ch.christ ? 'The white <b>Christ candle</b> shines in the middle of the wreath: Jesus is born! Merry Christmas!' : '')
+      : cs.length
       ? (first ? `${cs.length > 1 ? 'Acenderam' : 'Acendeu'} ${cs.map(i => `a <b>${ord(i)} vela do Advento</b>, a vela ${CANDLE_NAMES[i]}`).join(', e ')}.` : `As velas ${cs.map(ord).join(' e ')} do Advento continuam acesas.`)
       : ch.christ ? 'A <b>vela de Cristo</b>, branca, brilha no centro da coroa: Jesus nasceu! Feliz Natal!' : '';
     const next = CHAPTERS[n] || null;

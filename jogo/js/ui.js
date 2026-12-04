@@ -1,6 +1,7 @@
 // Interface: diálogos, cartões, HUD, coroa do Advento.
 import { sfx } from './audio.js';
 import { input } from './input.js';
+import { tr, trDom } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 
@@ -17,8 +18,8 @@ export const ui = {
       ui.show('dialog'); ui.show('dialogCatch');
       const showLine = () => {
         const l = typeof lines[i] === 'string' ? { who: null, text: lines[i] } : lines[i];
-        name.textContent = l.who || ''; text.classList.toggle('narr', !l.who);
-        ui.speaker = l.who || null; full = l.text; shown = 0; text.textContent = ''; next.style.visibility = 'hidden';
+        name.textContent = tr(l.who || ''); text.classList.toggle('narr', !l.who);
+        ui.speaker = l.who || null; full = tr(l.text); shown = 0; text.textContent = ''; next.style.visibility = 'hidden';
         clearInterval(typing);
         typing = setInterval(() => {
           shown += 2; text.textContent = full.slice(0, shown);
@@ -50,7 +51,7 @@ export const ui = {
   // ---------- Cartões ----------
   card(html, button = 'Continuar') {
     return new Promise(resolve => {
-      $('cardBody').innerHTML = html; $('cardBtn').textContent = button; ui.show('card'); sfx.open();
+      $('cardBody').innerHTML = html; trDom($('cardBody')); $('cardBtn').textContent = tr(button); ui.show('card'); sfx.open();
       const b = $('cardBtn');
       const done = () => { b.removeEventListener('click', done); removeEventListener('keydown', onKey); ui.hide('card'); resolve(); };
       const onKey = e => { if (e.code === 'Enter') done(); };
@@ -59,14 +60,14 @@ export const ui = {
   },
   titleCard(kicker, title, sub, dur = 3.6) {
     const tc = $('titlecard');
-    tc.querySelector('.tc-kicker').textContent = kicker; tc.querySelector('.tc-title').textContent = title; tc.querySelector('.tc-sub').textContent = sub;
+    tc.querySelector('.tc-kicker').textContent = tr(kicker); tc.querySelector('.tc-title').textContent = tr(title); tc.querySelector('.tc-sub').textContent = tr(sub);
     tc.classList.add('hidden'); void tc.offsetWidth; tc.classList.remove('hidden');
     return new Promise(r => setTimeout(() => { tc.classList.add('hidden'); r(); }, dur * 1000));
   },
-  modal(html) { $('modalBody').innerHTML = html; ui.show('modal'); sfx.open(); },
+  modal(html) { $('modalBody').innerHTML = html; trDom($('modal')); ui.show('modal'); sfx.open(); },
 
   toast(msg, dur = 2.6) {
-    const t = $('toast'); t.textContent = msg; t.classList.add('hidden'); void t.offsetWidth; t.classList.remove('hidden');
+    const t = $('toast'); t.textContent = tr(msg); t.classList.add('hidden'); void t.offsetWidth; t.classList.remove('hidden');
     clearTimeout(ui._tt); ui._tt = setTimeout(() => t.classList.add('hidden'), dur * 1000);
   },
   fade(to, dur = 0.8, color = '#000') {
@@ -78,7 +79,7 @@ export const ui = {
 
   // ---------- HUD ----------
   setQuests(list) {
-    $('quests').innerHTML = list.map(q => `<div class="q ${q.done ? 'done' : ''} ${q.opt ? 'opt' : ''}"><span class="b">${q.done ? '✓' : ''}</span><span>${q.t}</span></div>`).join('');
+    $('quests').innerHTML = list.map(q => `<div class="q ${q.done ? 'done' : ''} ${q.opt ? 'opt' : ''}"><span class="b">${q.done ? '✓' : ''}</span><span>${tr(q.t)}</span></div>`).join('');
   },
   setStars(n, total, bump = false) {
     $('starCount').textContent = `${n}/${total}`;
@@ -91,9 +92,10 @@ export const ui = {
   },
   prompt(text, x, y) {
     if (input.touch) {
+      text = tr(text);
       const b = $('btnAct'); b.textContent = text; b.classList.remove('hidden'); ui.hide('prompt');
     } else {
-      const p = $('prompt'); p.innerHTML = `<kbd>E</kbd>${text}`; p.style.left = x + 'px'; p.style.top = y + 'px'; p.classList.remove('hidden');
+      const p = $('prompt'); p.innerHTML = `<kbd>E</kbd>${tr(text)}`; p.style.left = x + 'px'; p.style.top = y + 'px'; p.classList.remove('hidden');
     }
   },
   hidePrompt() { ui.hide('prompt'); $('btnAct').classList.add('hidden'); },

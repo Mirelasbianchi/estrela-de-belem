@@ -9,6 +9,8 @@ import { initAudio, sfx, startMusic, stopMusic, setSound } from './audio.js';
 import { save, persist } from './save.js';
 import { CHAPTERS, LAST, ALL_PIECES, PIECE_NAMES, pieceChapter, litCandles, christLit } from './chapters.js';
 import { presepioSVG, downloadCard } from './presepio.js';
+import { i18n, tr, trDom, isEN } from './i18n.js';
+i18n.lang = save.lang === 'en' ? 'en' : 'pt';
 import * as ch1 from './chapters/ch1.js';
 import * as ch2 from './chapters/ch2.js';
 import * as ch3 from './chapters/ch3.js';
@@ -205,6 +207,8 @@ function renderMenu() {
   $('bPlay').textContent = done ? 'Ver meu presépio ✦' : save.completed.length ? 'Continuar a jornada' : 'Começar a jornada';
   $('menuDone').classList.toggle('hidden', !done);
   $('bSound').classList.toggle('off', !save.sound);
+  $('bLang').textContent = isEN() ? '🌐 Português' : '🌐 English';
+  trDom($('menu'));
 }
 
 // ---------- Menus ----------
@@ -281,10 +285,34 @@ const HOW = `<h2>Regras do jogo</h2>
   <p>Arraste o dedo no <b>lado esquerdo</b> da tela para andar e virar, ou arraste no <b>lado direito</b> para virar. O botão de <b>asas</b> pula e voa (cada toque sobe mais; segure para planar). Quando aparecer um botão dourado, toque nele para conversar.</p>
   <h3>Botões</h3>
   <p><b>?</b> abre estas regras · <b>💡</b> dá uma dica da missão atual · <b>❚❚</b> pausa. O <b>modo daltônico</b> fica no menu e na pausa.</p>`;
-$('bHow').onclick = () => ui.modal(HOW);
+const HOW_EN = `<h2>Game rules</h2>
+  <p>You are the <b>little messenger angel</b>, sent from Heaven to help prepare for the coming of Jesus. There are 3 chapters: the Annunciation, the Visitation to Saint Elizabeth and the Birth of Jesus.</p>
+  <h3>Goal</h3>
+  <ul class="rules">
+    <li>Each chapter has <b>missions</b> (listed in the top corner). Complete them all to move the story forward.</li>
+    <li>The <b>golden arrow</b> at the top of the screen points to the next mission.</li>
+    <li>Talk to the villagers: they give you clues about where things are.</li>
+    <li>The <b>stars</b> are optional and hidden, many of them on rooftops. Collect them all!</li>
+    <li>When you finish a chapter you get new <b>Nativity scene pieces</b> and <b>Advent candles</b> light up.</li>
+    <li>You can fly as much as you like, but there's a <b>height limit</b> so you don't get lost.</li>
+    <li>You can't lose: go at your own pace. If you get stuck, tap <b>💡</b> for a hint.</li>
+  </ul>
+  <h3>On a computer</h3>
+  <div class="keys"><kbd>W / S</kbd><span>walk forward / backward (or the arrow keys)</span>
+  <kbd>A / D</kbd><span>turn the angel (the camera turns too)</span>
+  <kbd>Space or Enter</kbd><span>jump and fly: each press flaps the wings and goes higher</span>
+  <kbd>Hold</kbd><span>glide gently</span>
+  <kbd>E</kbd><span>talk / interact</span>
+  <kbd>Drag the mouse</kbd><span>also turns the angel</span>
+  <kbd>Esc</kbd><span>pause</span></div>
+  <h3>On a phone</h3>
+  <p>Drag your finger on the <b>left side</b> of the screen to walk and turn, or drag on the <b>right side</b> to look around. The <b>wings</b> button jumps and flies (each tap goes higher; hold to glide). When a golden button appears, tap it to talk.</p>
+  <h3>Buttons</h3>
+  <p><b>?</b> opens these rules · <b>💡</b> gives a hint for the current mission · <b>❚❚</b> pauses. <b>Color-blind mode</b> is in the menu and in the pause screen.</p>`;
+$('bHow').onclick = () => ui.modal(isEN() ? HOW_EN : HOW);
 let modalPaused = false;
 $('modalClose').onclick = () => { ui.hide('modal'); if (modalPaused) { modalPaused = false; mode = 'play'; actBlock = time + 0.3; } };
-$('bRules').onclick = () => { if (mode !== 'play') return; mode = 'pause'; modalPaused = true; ui.modal(HOW); };
+$('bRules').onclick = () => { if (mode !== 'play') return; mode = 'pause'; modalPaused = true; ui.modal(isEN() ? HOW_EN : HOW); };
 $('bHint').onclick = () => {
   if (mode !== 'play') return;
   const h = chapter && chapter.hint ? chapter.hint() : null;
@@ -311,11 +339,25 @@ function applyCB() {
   const k = save.cb || 'off', label = 'Modo daltônico: ' + CB.find(c => c[0] === k)[1];
   $('c').style.filter = k === 'off' ? '' : `url(#cb-${k})`;
   document.body.classList.toggle('cb', k !== 'off');
-  $('bCB').textContent = label; $('pCB').textContent = label;
+  $('bCB').textContent = tr(label); $('pCB').textContent = tr(label);
 }
 const cycleCB = () => { const i = CB.findIndex(c => c[0] === (save.cb || 'off')); save.cb = CB[(i + 1) % CB.length][0]; persist(); applyCB(); };
 $('bCB').onclick = cycleCB; $('pCB').onclick = cycleCB;
 applyCB();
+
+// Idioma: português ou inglês (botão no menu inicial)
+function applyLang() {
+  document.documentElement.lang = isEN() ? 'en' : 'pt-BR';
+  document.title = tr('A Estrela de Belém · Jogo');
+  trDom(document.body);
+  applyCB();
+}
+$('bLang').onclick = () => {
+  initAudio();
+  i18n.lang = isEN() ? 'pt' : 'en'; save.lang = i18n.lang; persist();
+  applyLang(); renderMenu();
+};
+applyLang();
 $('bSound').onclick = () => {
   initAudio(); save.sound = !save.sound; setSound(save.sound); persist(); renderMenu();
 };
@@ -323,12 +365,12 @@ $('bSound').onclick = () => {
 // Pausa
 function pause() {
   if (mode !== 'play') return;
-  mode = 'pause'; $('pSound').textContent = 'Som: ' + (save.sound ? 'ligado' : 'desligado'); ui.show('pause');
+  mode = 'pause'; $('pSound').textContent = tr('Som: ' + (save.sound ? 'ligado' : 'desligado')); trDom($('pause')); ui.show('pause');
 }
 $('bPause').onclick = pause;
 $('pResume').onclick = () => { ui.hide('pause'); mode = 'play'; actBlock = time + 0.3; };
-$('pSound').onclick = () => { save.sound = !save.sound; setSound(save.sound); persist(); $('pSound').textContent = 'Som: ' + (save.sound ? 'ligado' : 'desligado'); };
-$('pHow').onclick = () => ui.modal(HOW);
+$('pSound').onclick = () => { save.sound = !save.sound; setSound(save.sound); persist(); $('pSound').textContent = tr('Som: ' + (save.sound ? 'ligado' : 'desligado')); };
+$('pHow').onclick = () => ui.modal(isEN() ? HOW_EN : HOW);
 $('pMenu').onclick = async () => {
   ui.hide('pause'); if (ui._cleanup) ui._cleanup(); ui.hide('card'); ui.hide('titlecard');
   stopMusic(); startMusic();

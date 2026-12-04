@@ -31,6 +31,7 @@ voando por Nazaré, pelas montanhas da Judeia e por Belém em **3 capítulos**:<
 - 🕯️ **Coroa do Advento:** as velas do menu acendem conforme você avança na história.
 - 🎁 **Presépio:** cada capítulo concluído traz peças novas para o seu presépio (7 peças ao todo).
 - 💾 **Progresso salvo** no próprio aparelho, sem conta e sem login.
+- 🌐 **Português ou inglês:** o botão “English” no menu inicial traduz o jogo inteiro (falas, missões, cartões e o cartão de Natal).
 
 <div align="center">
 <img src="docs/readme/cap1-voo.jpg" alt="A anjinha voando sobre Nazaré nevada ao entardecer" width="68%">
@@ -193,6 +194,8 @@ estrela-de-belem/
         ├── audio.js      # música e efeitos (Web Audio)
         ├── presepio.js   # presépio, certificado e cartão de Natal
         ├── save.js       # progresso salvo
+        ├── i18n.js       # troca de idioma (português / inglês)
+        ├── i18n-en.js    # tradução para o inglês
         ├── chapters.js   # lista dos capítulos e peças do presépio
         └── chapters/     # ch1.js, ch2.js, ch3.js e o kit compartilhado
 ```

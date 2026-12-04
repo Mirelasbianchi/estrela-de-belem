@@ -5,6 +5,7 @@ import {
 } from '../world.js';
 import { CHAPTERS, litCandles, christLit, pieceList } from '../chapters.js';
 import { presepioSVG } from '../presepio.js';
+import { isEN } from '../i18n.js';
 import { wreathSVG } from '../ui.js';
 
 const G = 'Gabriel', MARIA = 'Maria';
@@ -371,7 +372,9 @@ export function build(ctx) {
       <p class="pp-caption">Seu presépio: <b>${s.pieces.length} de 7</b> peças</p>
       <p>Estrelas encontradas: <b>${stars.count}/${stars.total}</b>${stars.count < stars.total ? '<br><small>Jogue de novo para achar todas!</small>' : ' 🌟 Todas!'}</p>
       <div class="mini-wreath">${wreathSVG(litCandles(s.completed), christLit(s.completed))}</div>
-      <p>${first ? 'Acenderam a <b>1ª vela do Advento</b>, a vela da esperança, e a <b>2ª vela</b>, a vela da paz.' : 'As velas 1ª e 2ª do Advento continuam acesas.'}</p>
+      <p>${isEN()
+        ? (first ? 'The <b>1st Advent candle</b>, the candle of hope, and the <b>2nd candle</b>, the candle of peace, are now lit.' : 'The 1st and 2nd Advent candles are still lit.')
+        : (first ? 'Acenderam a <b>1ª vela do Advento</b>, a vela da esperança, e a <b>2ª vela</b>, a vela da paz.' : 'As velas 1ª e 2ª do Advento continuam acesas.')}</p>
       <p><small>Próximo: <b>Capítulo 2 · ${CHAPTERS[1].title}</b></small></p>`, 'Próximo capítulo ▶'));
     ctx.finish(2);
   }

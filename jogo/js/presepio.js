@@ -1,6 +1,7 @@
 // O presépio desenhado (SVG): cada capítulo concluído coloca algumas peças no lugar.
 // Também monta o cartão de Natal final para baixar (PNG).
 import { ALL_PIECES } from './chapters.js';
+import { tr, isEN } from './i18n.js';
 
 const face = (x, y, r, skin = '#f2c9a8', hair = '#5a3424', o = {}) => `
   <circle cx="${x}" cy="${y}" r="${r}" fill="${skin}"/>
@@ -90,26 +91,26 @@ export async function christmasCardPNG({ name = '', stars = 0, total = 0 }) {
   g.strokeStyle = '#e8bf55'; g.lineWidth = 6; g.strokeRect(30, 30, W - 60, Hh - 60); g.lineWidth = 2; g.strokeRect(46, 46, W - 92, Hh - 92);
   try { await document.fonts.load('110px "Mountains of Christmas"'); await document.fonts.load('600 40px Fredoka'); } catch (e) { /* segue com a fonte padrão */ }
   g.textAlign = 'center'; g.fillStyle = '#ffd36b'; g.font = '700 120px "Mountains of Christmas", serif';
-  g.fillText('Feliz Natal!', W / 2, 190);
+  g.fillText(tr('Feliz Natal!'), W / 2, 190);
   const img = new Image();
   const svg = presepioSVG(ALL_PIECES);
   await new Promise(res => { img.onload = res; img.onerror = res; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
   try { g.drawImage(img, 60, 240, 960, 640); } catch (e) { /* sem imagem */ }
   g.fillStyle = '#fff8e6'; g.font = '600 44px Fredoka, sans-serif';
-  g.fillText(name ? `${name} completou a jornada` : 'Jornada completa!', W / 2, 960);
+  g.fillText(name ? tr(`${name} completou a jornada`) : tr('Jornada completa!'), W / 2, 960);
   g.font = '400 34px Fredoka, sans-serif'; g.fillStyle = '#d9e2ff';
-  g.fillText('A Estrela de Belém · da Anunciação à Noite Santa', W / 2, 1014);
-  g.fillText(`Presépio completo · ${stars} de ${total} estrelas encontradas`, W / 2, 1062);
+  g.fillText(tr('A Estrela de Belém · da Anunciação à Noite Santa'), W / 2, 1014);
+  g.fillText(tr(`Presépio completo · ${stars} de ${total} estrelas encontradas`), W / 2, 1062);
   g.fillStyle = '#ffd36b'; g.font = 'italic 500 36px Fredoka, sans-serif';
-  g.fillText('“Hoje nasceu para vós um Salvador, que é o Cristo Senhor.”', W / 2, 1160);
-  g.font = '400 30px Fredoka, sans-serif'; g.fillText('Lc 2,11', W / 2, 1204);
+  g.fillText(tr('“Hoje nasceu para vós um Salvador, que é o Cristo Senhor.”'), W / 2, 1160);
+  g.font = '400 30px Fredoka, sans-serif'; g.fillText(tr('Lc 2,11'), W / 2, 1204);
   g.fillStyle = '#9fb0e0'; g.font = '400 26px Fredoka, sans-serif';
-  g.fillText(new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 1270);
+  g.fillText(new Date().toLocaleDateString(isEN() ? 'en-US' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 1270);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
 export async function downloadCard(info) {
   const blob = await christmasCardPNG(info); if (!blob) return;
   const url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = 'feliz-natal-estrela-de-belem.png'; document.body.appendChild(a); a.click(); a.remove();
+  a.href = url; a.download = isEN() ? 'merry-christmas-star-of-bethlehem.png' : 'feliz-natal-estrela-de-belem.png'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
