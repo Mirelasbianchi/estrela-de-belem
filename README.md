@@ -217,7 +217,7 @@ python serve.py
 
 Depois abra **http://localhost:8123/jogo/**. O `serve.py` desliga o cache, então o navegador sempre carrega a versão mais nova dos arquivos.
 
-> O jogo está publicado no GitHub Pages: **https://mirelasbianchi.github.io/estrela-de-belem/**. Cada push na branch `main` atualiza o link em 1 ou 2 minutos.
+> O jogo está publicado no GitHub Pages: **https://mirelasbianchi.github.io/estrela-de-belem/**. Cada push na branch `main` atualiza o link em 1 ou 2 minutos. Antes de publicar, rode `python jogo/versao.py`: ele marca os arquivos com uma versão nova, para o celular não misturar arquivos antigos do cache com os novos.
 
 ---
 
