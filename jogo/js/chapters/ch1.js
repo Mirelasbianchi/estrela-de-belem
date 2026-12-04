@@ -271,7 +271,7 @@ export function build(ctx) {
       cam.follow();
       stage = 1; refresh();
       ctx.lock(false);
-      ui.toast(ctx.input.touch ? 'Joystick: andar e virar · Arraste à direita: girar · Botão de asas: voar' : 'W/S: andar · A/D: virar · Espaço/Enter: voar · E: conversar · ? regras · 💡 dica', 6);
+      ui.toast(ctx.input.touch ? 'Joystick (à direita): andar e virar · Arraste à esquerda: girar · Asas (à esquerda): voar' : 'W/S: andar · A/D: virar · Espaço/Enter: voar · E: conversar · ? regras · 💡 dica', 6);
     } catch (e) { /* capítulo encerrado */ }
   }
 

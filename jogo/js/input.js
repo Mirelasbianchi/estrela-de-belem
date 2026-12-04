@@ -20,12 +20,21 @@ export function initInput(canvas) {
 
   const joy = document.getElementById('joy'), knob = document.getElementById('knob');
   let camId = null, joyId = null, last = null, origin = null;
+  // a dica "Arraste para andar" some depois da primeira vez que a pessoa anda com o joystick
+  let joyOk = false;
+  try { joyOk = localStorage.getItem('estrela-joy-ok') === '1'; } catch (_) {}
+  if (joyOk) document.body.classList.add('joy-ok');
+  const markJoyOk = () => {
+    if (joyOk) return; joyOk = true; document.body.classList.add('joy-ok');
+    try { localStorage.setItem('estrela-joy-ok', '1'); } catch (_) {}
+  };
+  // joystick no lado direito da tela; o lado esquerdo gira a câmera
   canvas.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch') {
       input.touch = true; document.body.classList.add('touch');
-      if (e.clientX < innerWidth * 0.45 && joyId === null) {
+      if (e.clientX > innerWidth * 0.55 && joyId === null) {
         joyId = e.pointerId; origin = { x: e.clientX, y: e.clientY };
-        joy.style.left = origin.x + 'px'; joy.style.top = origin.y + 'px'; joy.classList.add('on');
+        joy.classList.remove('rest'); joy.style.left = origin.x + 'px'; joy.style.top = origin.y + 'px';
         knob.style.transform = 'translate(0,0)';
       } else if (camId === null) { camId = e.pointerId; last = { x: e.clientX, y: e.clientY }; }
     } else { camId = e.pointerId; last = { x: e.clientX, y: e.clientY }; }
@@ -37,13 +46,16 @@ export function initInput(canvas) {
       if (l > max) { dx *= max / l; dy *= max / l; }
       knob.style.transform = `translate(${dx}px,${dy}px)`;
       input.joy.x = dx / max; input.joy.y = -dy / max;
+      if (l > 18) markJoyOk();
     } else if (e.pointerId === camId) {
       input.camDX += e.clientX - last.x; input.camDY += e.clientY - last.y; last = { x: e.clientX, y: e.clientY };
       if (e.pointerType === 'touch') input.lastCamTouch = performance.now();
     }
   });
   const end = e => {
-    if (e.pointerId === joyId) { joyId = null; input.joy.x = input.joy.y = 0; joy.classList.remove('on'); }
+    if (e.pointerId === joyId) { joyId = null; input.joy.x = input.joy.y = 0;
+      joy.style.left = joy.style.top = ''; joy.classList.add('rest'); knob.style.transform = 'translate(0,0)';
+    }
     if (e.pointerId === camId) camId = null;
   };
   canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);

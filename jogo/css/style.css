@@ -106,14 +106,25 @@ kbd{background:#24305e;border:1px solid #4a5a95;border-radius:6px;padding:2px 7p
 
 /* Touch */
 #touch{position:fixed;inset:0;pointer-events:none;z-index:11}
-#joy{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);transform:translate(-50%,-50%);display:none}
-#joy.on{display:block}
-#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,227,163,.75);box-shadow:0 0 14px rgba(255,200,90,.6)}
-#btnJump{position:absolute;right:calc(max(18px,env(safe-area-inset-right)) + 4px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 10px);width:84px;height:84px;border-radius:50%;
+/* Joystick: sempre visível no canto direito; ao tocar no lado direito, pula para baixo do dedo */
+#joy{position:absolute;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(20,14,40,.25),rgba(20,14,40,.45));border:3px solid rgba(255,227,163,.75);box-shadow:0 0 18px rgba(255,200,90,.35),inset 0 0 18px rgba(255,227,163,.2);transform:translate(-50%,-50%);display:none}
+body.touch #joy{display:block}
+#joy.rest{left:auto;top:auto;right:calc(max(16px,env(safe-area-inset-right)) + 66px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px);transform:translate(50%,50%)}
+#joy .ar{position:absolute;color:rgba(255,236,190,.85);font-size:13px;line-height:1;text-shadow:0 0 6px rgba(0,0,0,.6)}
+#joy .u{top:7px;left:50%;margin-left:-5px}#joy .d{bottom:7px;left:50%;margin-left:-5px}
+#joy .l{left:8px;top:50%;margin-top:-7px}#joy .r{right:8px;top:50%;margin-top:-7px}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3c9,rgba(240,184,77,.95));border:2px solid #fff3c9;box-shadow:0 0 16px rgba(255,200,90,.7)}
+#joyHint{position:absolute;display:none;right:calc(max(16px,env(safe-area-inset-right)) + 66px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 140px);transform:translateX(50%);
+  font:600 14px 'Fredoka';color:#3a1d05;background:linear-gradient(#ffe9ad,#f0b84d);border:2px solid #fff3c9;border-radius:999px;padding:6px 12px;white-space:nowrap;box-shadow:0 0 14px rgba(255,200,90,.5);animation:joyPulse 1.4s ease-in-out infinite}
+body.touch:not(.joy-ok) #joyHint{display:block}
+body.touch:not(.joy-ok) #joy.rest{animation:joyGlow 1.4s ease-in-out infinite}
+@keyframes joyPulse{0%,100%{transform:translateX(50%) translateY(0)}50%{transform:translateX(50%) translateY(-6px)}}
+@keyframes joyGlow{0%,100%{box-shadow:0 0 12px rgba(255,200,90,.3)}50%{box-shadow:0 0 30px rgba(255,210,110,.9)}}
+#btnJump{position:absolute;left:calc(max(18px,env(safe-area-inset-left)) + 4px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 10px);width:84px;height:84px;border-radius:50%;
   background:radial-gradient(circle at 40% 35%,rgba(255,236,190,.55),rgba(240,184,77,.45));border:2px solid rgba(255,243,201,.8);pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none}
 #btnJump:active{transform:scale(.93)}
-#btnAct{position:absolute;right:calc(max(18px,env(safe-area-inset-right)) + 100px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 26px);pointer-events:auto;
-  font:600 15px 'Fredoka';color:#3a1d05;background:linear-gradient(#ffe9ad,#f0b84d);border:2px solid #fff3c9;border-radius:999px;padding:13px 18px;box-shadow:0 0 18px rgba(255,200,90,.5);touch-action:none;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btnAct{position:absolute;left:calc(max(18px,env(safe-area-inset-left)) + 4px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 110px);pointer-events:auto;
+  font:600 15px 'Fredoka';color:#3a1d05;background:linear-gradient(#ffe9ad,#f0b84d);border:2px solid #fff3c9;border-radius:999px;padding:13px 18px;box-shadow:0 0 18px rgba(255,200,90,.5);touch-action:none;max-width:calc(100vw - 190px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Dialog */
 #dialogCatch{position:fixed;inset:0;z-index:25}

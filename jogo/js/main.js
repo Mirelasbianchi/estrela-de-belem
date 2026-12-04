@@ -288,7 +288,7 @@ const HOW = `<h2>Regras do jogo</h2>
   <kbd>Arrastar o mouse</kbd><span>também vira a anjinha</span>
   <kbd>Esc</kbd><span>pausar</span></div>
   <h3>No celular</h3>
-  <p>Arraste o dedo no <b>lado esquerdo</b> da tela para andar e virar, ou arraste no <b>lado direito</b> para virar. O botão de <b>asas</b> pula e voa (cada toque sobe mais; segure para planar). Quando aparecer um botão dourado, toque nele para conversar.</p>
+  <p>Use o <b>joystick dourado</b> no <b>lado direito</b> da tela para andar e virar, e arraste o dedo no <b>lado esquerdo</b> para girar a câmera. O botão de <b>asas</b>, à esquerda, pula e voa (cada toque sobe mais; segure para planar). Quando aparecer um botão dourado, toque nele para conversar.</p>
   <h3>Botões</h3>
   <p><b>?</b> abre estas regras · <b>💡</b> dá uma dica da missão atual · <b>❚❚</b> pausa. Som, <b>modo daltônico</b> e idioma ficam em <b>Regras e opções</b>, no menu e na pausa.</p>`;
 const HOW_EN = `<h2>Game rules</h2>
@@ -312,7 +312,7 @@ const HOW_EN = `<h2>Game rules</h2>
   <kbd>Drag the mouse</kbd><span>also turns the angel</span>
   <kbd>Esc</kbd><span>pause</span></div>
   <h3>On a phone</h3>
-  <p>Drag your finger on the <b>left side</b> of the screen to walk and turn, or drag on the <b>right side</b> to look around. The <b>wings</b> button jumps and flies (each tap goes higher; hold to glide). When a golden button appears, tap it to talk.</p>
+  <p>Use the <b>golden joystick</b> on the <b>right side</b> of the screen to walk and turn, and drag your finger on the <b>left side</b> to look around. The <b>wings</b> button, on the left, jumps and flies (each tap goes higher; hold to glide). When a golden button appears, tap it to talk.</p>
   <h3>Buttons</h3>
   <p><b>?</b> opens these rules · <b>💡</b> gives a hint for the current mission · <b>❚❚</b> pauses. Sound, <b>color-blind mode</b> and language are in <b>Rules and options</b>, in the menu and in the pause screen.</p>`;
 let modalPaused = false;
