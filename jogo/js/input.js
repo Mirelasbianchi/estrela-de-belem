@@ -53,6 +53,40 @@ export function initInput(canvas) {
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bj.addEventListener(ev, () => { input.jumpHeld = false; });
   ba.addEventListener('pointerdown', e => { e.preventDefault(); input.actPressed = true; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
+  blockBrowserZoom();
+}
+
+// O Safari do iPhone ignora o "user-scalable=no": dois dedos (joystick + asas) viram pinça
+// e toques rápidos no botão de asas viram "toque duplo para ampliar". Aqui o jogo segura esses gestos.
+function blockBrowserZoom() {
+  const stop = e => e.preventDefault();
+  const opt = { passive: false };
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(ev, stop, opt);
+  // pinça com 2 dedos; arrastar com 1 dedo só é liberado dentro das janelas que rolam (regras, presépio)
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length > 1 || !(e.target.closest && e.target.closest('.panel'))) e.preventDefault();
+  }, opt);
+  // toque duplo rápido (os botões de menu e cartões continuam recebendo o clique normal)
+  let lastEnd = 0;
+  document.addEventListener('touchend', e => {
+    const now = performance.now();
+    if (now - lastEnd < 350 && !(e.target.closest && e.target.closest('input, textarea, .btn, .chap, a'))) e.preventDefault();
+    lastEnd = now;
+  }, opt);
+  // se mesmo assim a tela ficar ampliada, volta ao tamanho normal
+  const vv = window.visualViewport, meta = document.querySelector('meta[name=viewport]');
+  if (vv && meta) {
+    const base = meta.getAttribute('content');
+    let busy = false;
+    const reset = () => {
+      if (busy || vv.scale <= 1.01) return;
+      busy = true;
+      meta.setAttribute('content', base + ', minimum-scale=1');
+      setTimeout(() => { meta.setAttribute('content', base); window.scrollTo(0, 0); busy = false; }, 60);
+    };
+    vv.addEventListener('resize', reset);
+    setInterval(reset, 1000);
+  }
 }
 
 export function pollInput() {

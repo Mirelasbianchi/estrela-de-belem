@@ -6,7 +6,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0e1838;color:var(--ink);
   font-family:'Fredoka',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+button,.btn,.chap{touch-action:manipulation}
+#btnJump,#btnAct,#dialog,#dialogCatch,#touch{touch-action:none}
 .hidden{display:none!important}
 button{font-family:inherit}
 .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px;z-index:20}
