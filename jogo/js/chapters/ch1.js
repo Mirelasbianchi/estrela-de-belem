@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import {
   terrainHeight as H, person, gabrielModel, doveModel, sheepModel, lilyModel, glow, decal, rng, setWings, V, reindeerModel, animateReindeer, animateChar,
 } from '../world.js';
-import { CHAPTERS } from '../chapters.js';
+import { CHAPTERS, litCandles, christLit, pieceList } from '../chapters.js';
+import { presepioSVG } from '../presepio.js';
 import { wreathSVG } from '../ui.js';
 
 const G = 'Gabriel', MARIA = 'Maria';
@@ -340,7 +341,8 @@ export function build(ctx) {
       await step(ui.say([
         'E o anjo retirou-se de junto dela.',
         { who: G, text: '(lá do alto) Você viu, pequeno mensageiro? Uma jovem de Nazaré disse "sim" a Deus, e o Céu inteiro se alegrou!' },
-        { who: G, text: 'Mas a história está só começando... José ainda não sabe de nada. Até breve!' },
+        { who: G, text: 'Eu contei a ela que a prima Isabel também vai ter um bebê. Maria já está arrumando as coisas para ir ajudá-la, lá nas montanhas da Judeia!' },
+        { who: G, text: 'Vá com ela, pequeno mensageiro. A história está só começando... Até breve!' },
       ]));
       ctx.startMusic();
       await complete();
@@ -351,8 +353,10 @@ export function build(ctx) {
     const s = ctx.save;
     const first = !s.completed.includes(1);
     if (first) s.completed.push(1);
-    if (!s.pieces.includes(1)) s.pieces.push(1);
+    const ch = CHAPTERS[0];
+    for (const p of ch.pieces) if (!s.pieces.includes(p)) s.pieces.push(p);
     s.stars[1] = Math.max(s.stars[1] || 0, stars.count);
+    s.totals = s.totals || {}; s.totals[1] = stars.total;
     ctx.persist();
     await step(ui.card(`
       <div class="card-kicker">Palavra de Deus</div>
@@ -362,12 +366,13 @@ export function build(ctx) {
     sfx.done();
     await step(ui.card(`
       <div class="card-kicker">Capítulo 1 concluído</div>
-      <div class="reward-ic">✦</div>
-      <h2>Peça do presépio: ${CHAPTERS[0].piece}</h2>
+      <h2>Novas peças do presépio: ${pieceList(ch)}</h2>
+      <div class="presepio">${presepioSVG(s.pieces, ch.pieces)}</div>
+      <p class="pp-caption">Seu presépio: <b>${s.pieces.length} de 7</b> peças</p>
       <p>Estrelas encontradas: <b>${stars.count}/${stars.total}</b>${stars.count < stars.total ? '<br><small>Jogue de novo para achar todas!</small>' : ' 🌟 Todas!'}</p>
-      <div class="mini-wreath">${wreathSVG([true, s.completed.includes(3), s.completed.includes(5), s.completed.includes(6)], s.completed.includes(7))}</div>
-      <p>${first ? 'A <b>1ª vela do Advento</b> foi acesa: a vela da esperança.' : 'A 1ª vela do Advento continua acesa.'}</p>
-      <p><small>Próximo: <b>Capítulo 2 · O Sonho de José</b></small></p>`, 'Próximo capítulo ▶'));
+      <div class="mini-wreath">${wreathSVG(litCandles(s.completed), christLit(s.completed))}</div>
+      <p>${first ? 'Acenderam a <b>1ª vela do Advento</b>, a vela da esperança, e a <b>2ª vela</b>, a vela da paz.' : 'As velas 1ª e 2ª do Advento continuam acesas.'}</p>
+      <p><small>Próximo: <b>Capítulo 2 · ${CHAPTERS[1].title}</b></small></p>`, 'Próximo capítulo ▶'));
     ctx.finish(2);
   }
 

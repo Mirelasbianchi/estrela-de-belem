@@ -1,13 +1,23 @@
-// Os 7 capítulos da jornada e as peças do presépio.
+// Os 3 capítulos da jornada: a Anunciação, a Visitação e o Nascimento de Jesus.
+// Cada capítulo coloca algumas peças no presépio e acende velas da Coroa do Advento.
 export const CHAPTERS = [
-  { n: 1, title: 'A Anunciação', place: 'Nazaré', ref: 'Lc 1,26-38', piece: 'O Anjo Gabriel', ready: true },
-  { n: 2, title: 'O Sonho de José', place: 'Nazaré', ref: 'Mt 1,18-25', piece: 'São José', ready: true },
-  { n: 3, title: 'A Visitação', place: 'Montanhas da Judeia', ref: 'Lc 1,39-56', piece: 'Nossa Senhora', ready: true },
-  { n: 4, title: 'O Decreto de César', place: 'Nazaré', ref: 'Lc 2,1-5', piece: 'O Burrinho', ready: true },
-  { n: 5, title: 'A Estrada para Belém', place: 'Caminho da Judeia', ref: 'Lc 2,4-5', piece: 'A Manjedoura', ready: true },
-  { n: 6, title: 'Não Havia Lugar', place: 'Belém', ref: 'Lc 2,6-7', piece: 'O Boi', ready: true },
-  { n: 7, title: 'A Noite Santa', place: 'Belém', ref: 'Lc 2,7-20', piece: 'O Menino Jesus', ready: true },
+  { n: 1, title: 'A Anunciação', place: 'Nazaré', ref: 'Lc 1,26-38', pieces: [1, 3], candles: [0, 1], ready: true },
+  { n: 2, title: 'A Visitação', place: 'Montanhas da Judeia', ref: 'Lc 1,39-56', pieces: [2, 4], candles: [2, 3], ready: true },
+  { n: 3, title: 'O Nascimento de Jesus', place: 'Belém', ref: 'Lc 2,1-20', pieces: [5, 6, 7], candles: [], christ: true, ready: true },
 ];
-// Velas do Advento: acendem ao concluir estes capítulos (a branca, no centro, é o Natal).
-export const CANDLE_CHAPTERS = [1, 3, 5, 6];
-export const CHRIST_CANDLE = 7;
+export const LAST = CHAPTERS.length;
+
+// As 7 peças do presépio (o número é o desenho em presepio.js)
+export const PIECE_NAMES = { 1: 'O Anjo Gabriel', 2: 'São José', 3: 'Nossa Senhora', 4: 'O Burrinho', 5: 'A Manjedoura', 6: 'O Boi', 7: 'O Menino Jesus' };
+export const ALL_PIECES = [1, 2, 3, 4, 5, 6, 7];
+export const pieceChapter = p => CHAPTERS.find(c => c.pieces.includes(p)).n;
+export const pieceList = c => {
+  const names = c.pieces.map((p, i) => (i ? PIECE_NAMES[p].replace(/^(O|A) /, m => m.toLowerCase()) : PIECE_NAMES[p]));
+  return names.length > 1 ? names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1] : names[0];
+};
+
+// Velas do Advento: 1ª esperança e 2ª paz (Anunciação), 3ª alegria, a rosa, e 4ª amor (Visitação);
+// a branca, no centro, é a vela de Cristo (Nascimento).
+export const CANDLE_NAMES = ['da esperança', 'da paz', 'da alegria', 'do amor'];
+export const litCandles = completed => [0, 1, 2, 3].map(i => CHAPTERS.some(c => c.candles.includes(i) && completed.includes(c.n)));
+export const christLit = completed => completed.includes(LAST);

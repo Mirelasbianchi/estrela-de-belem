@@ -2,11 +2,10 @@
 import * as THREE from 'three';
 import { terrainHeight as H, person, V, animateChar, glow, rng } from '../world.js';
 import { itemModel, animateQuad } from '../models.js';
-import { CHAPTERS, CANDLE_CHAPTERS, CHRIST_CANDLE } from '../chapters.js';
+import { CHAPTERS, LAST, ALL_PIECES, CANDLE_NAMES, litCandles, christLit, pieceList } from '../chapters.js';
 import { wreathSVG } from '../ui.js';
 import { presepioSVG, downloadCard } from '../presepio.js';
 
-const CANDLE_NAMES = ['da esperança', 'da paz', 'da alegria', 'do amor'];
 
 export function kit(ctx, n) {
   const { world, scene, player, ui, sfx, cam, tween } = ctx;
@@ -86,7 +85,8 @@ export function kit(ctx, n) {
     const s = ctx.save;
     const first = !s.completed.includes(n);
     if (first) s.completed.push(n);
-    if (!s.pieces.includes(n)) s.pieces.push(n);
+    const ch = CHAPTERS[n - 1];
+    for (const p of ch.pieces) if (!s.pieces.includes(p)) s.pieces.push(p);
     const got = K.stars ? K.stars.count : 0, total = K.stars ? K.stars.total : 0;
     s.stars[n] = Math.max(s.stars[n] || 0, got);
     s.totals = s.totals || {}; s.totals[n] = total;
@@ -98,28 +98,28 @@ export function kit(ctx, n) {
       <div class="ref">${ref}</div>
       <div class="reflect"><b>Para você:</b> ${reflect}</div>`));
     sfx.done();
-    const ci = CANDLE_CHAPTERS.indexOf(n);
-    const candle = ci >= 0
-      ? (first ? `A <b>${ci + 1}ª vela do Advento</b> foi acesa: a vela ${CANDLE_NAMES[ci]}.` : `A ${ci + 1}ª vela do Advento continua acesa.`)
-      : n === CHRIST_CANDLE ? 'A <b>vela de Cristo</b>, branca, brilha no centro da coroa: Jesus nasceu! Feliz Natal!' : '';
-    const nx = CHAPTERS[n], next = nx && nx.ready ? nx : null;
-    const lit = CANDLE_CHAPTERS.map(c => s.completed.includes(c));
+    const ord = i => `${i + 1}ª`;
+    const cs = ch.candles;
+    const candle = cs.length
+      ? (first ? `${cs.length > 1 ? 'Acenderam' : 'Acendeu'} ${cs.map(i => `a <b>${ord(i)} vela do Advento</b>, a vela ${CANDLE_NAMES[i]}`).join(', e ')}.` : `As velas ${cs.map(ord).join(' e ')} do Advento continuam acesas.`)
+      : ch.christ ? 'A <b>vela de Cristo</b>, branca, brilha no centro da coroa: Jesus nasceu! Feliz Natal!' : '';
+    const next = CHAPTERS[n] || null;
     const nPieces = s.pieces.length;
     await K.step(ui.card(`
       <div class="card-kicker">Capítulo ${n} concluído</div>
-      <h2>Nova peça do presépio: ${CHAPTERS[n - 1].piece}</h2>
-      <div class="presepio">${presepioSVG(s.pieces, n)}</div>
+      <h2>Novas peças do presépio: ${pieceList(ch)}</h2>
+      <div class="presepio">${presepioSVG(s.pieces, ch.pieces)}</div>
       <p class="pp-caption">${nPieces < 7 ? `Seu presépio: <b>${nPieces} de 7</b> peças` : '<b>O presépio está completo!</b>'}</p>
       <p>Estrelas encontradas: <b>${got}/${total}</b>${got < total ? '<br><small>Jogue de novo para achar todas!</small>' : ' 🌟 Todas!'}</p>
-      <div class="mini-wreath">${wreathSVG(lit, s.completed.includes(CHRIST_CANDLE))}</div>
+      <div class="mini-wreath">${wreathSVG(litCandles(s.completed), christLit(s.completed))}</div>
       ${candle ? `<p>${candle}</p>` : ''}
-      <p><small>${next ? `Próximo: <b>Capítulo ${next.n} · ${next.title}</b>` : nx ? `Próximo: <b>Capítulo ${nx.n} · ${nx.title}</b> (em breve)` : 'Você completou toda a jornada, do “sim” de Maria até a Noite Santa!'}</small></p>`,
-      next ? 'Próximo capítulo ▶' : n === 7 ? 'Continuar ✦' : 'Voltar ao menu'));
-    if (n === 7) await K.finale();
+      <p><small>${next ? `Próximo: <b>Capítulo ${next.n} · ${next.title}</b>` : 'Você completou toda a jornada, do “sim” de Maria até a Noite Santa!'}</small></p>`,
+      next ? 'Próximo capítulo ▶' : 'Continuar ✦'));
+    if (n === LAST) await K.finale();
     ctx.finish(next ? next.n : null);
   };
 
-  // ---------- O grande final (depois do capítulo 7) ----------
+  // ---------- O grande final (depois do último capítulo) ----------
   K.finale = async () => {
     const s = ctx.save;
     const all = CHAPTERS.map(c => c.n), stars = all.reduce((a, c) => a + (s.stars[c] || 0), 0), total = all.reduce((a, c) => a + ((s.totals || {})[c] || 18), 0);
@@ -127,7 +127,7 @@ export function kit(ctx, n) {
     await K.step(ui.card(`
       <div class="card-kicker">A jornada está completa</div>
       <h2>Feliz Natal! ✦</h2>
-      <div class="presepio">${presepioSVG(all, 0, { pop: true })}</div>
+      <div class="presepio">${presepioSVG(ALL_PIECES, 0, { pop: true })}</div>
       <p>Você acompanhou Maria e José do “sim” em Nazaré até a gruta de Belém, e reuniu as <b>7 peças</b> do presépio. Agora ele está completo, com o Menino Jesus na manjedoura!</p>
       <div class="fin-stats"><span>✦ 7/7 peças</span><span>★ ${stars}/${total} estrelas</span><span>🕯️ 5/5 velas</span></div>
       <div class="mini-wreath">${wreathSVG([true, true, true, true], true)}</div>`, 'Receber meu certificado'));

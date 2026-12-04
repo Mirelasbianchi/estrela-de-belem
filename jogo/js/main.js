@@ -7,18 +7,14 @@ import { input, initInput, pollInput, consume } from './input.js';
 import { ui, wreathSVG } from './ui.js';
 import { initAudio, sfx, startMusic, stopMusic, setSound } from './audio.js';
 import { save, persist } from './save.js';
-import { CHAPTERS, CANDLE_CHAPTERS, CHRIST_CANDLE } from './chapters.js';
+import { CHAPTERS, LAST, ALL_PIECES, PIECE_NAMES, pieceChapter, litCandles, christLit } from './chapters.js';
 import { presepioSVG, downloadCard } from './presepio.js';
 import * as ch1 from './chapters/ch1.js';
 import * as ch2 from './chapters/ch2.js';
 import * as ch3 from './chapters/ch3.js';
-import * as ch4 from './chapters/ch4.js';
-import * as ch5 from './chapters/ch5.js';
-import * as ch6 from './chapters/ch6.js';
-import * as ch7 from './chapters/ch7.js';
 
-// Um capítulo novo por vez: adicione aqui e marque ready: true em chapters.js
-const BUILDERS = { 1: ch1, 2: ch2, 3: ch3, 4: ch4, 5: ch5, 6: ch6, 7: ch7 };
+// Os 3 capítulos: 1 A Anunciação, 2 A Visitação, 3 O Nascimento de Jesus
+const BUILDERS = { 1: ch1, 2: ch2, 3: ch3 };
 const $ = id => document.getElementById(id);
 
 // ---------- Renderer ----------
@@ -143,8 +139,8 @@ function disposeScene(s) {
   s.traverse(o => { if (o.geometry) o.geometry.dispose(); });
 }
 
-const journeyDone = () => save.completed.includes(7) && !!BUILDERS[7];
-const menuChapter = () => (journeyDone() ? 7 : 1);
+const journeyDone = () => save.completed.includes(LAST);
+const menuChapter = () => (journeyDone() ? LAST : 1);
 function buildChapter(n, menu = false) {
   disposeScene(scene);
   if (activeCtx) activeCtx.alive = false;
@@ -200,8 +196,8 @@ function enterMenu() {
 }
 
 function renderMenu() {
-  const lit = CANDLE_CHAPTERS.map(c => save.completed.includes(c));
-  $('wreath').innerHTML = wreathSVG(lit, save.completed.includes(CHRIST_CANDLE));
+  const lit = litCandles(save.completed);
+  $('wreath').innerHTML = wreathSVG(lit, christLit(save.completed));
   const n = lit.filter(Boolean).length;
   $('wreathCaption').textContent = n === 0 ? 'Coroa do Advento · conclua capítulos para acender as velas'
     : `Coroa do Advento · ${n} de 4 velas acesas`;
@@ -230,7 +226,7 @@ $('bPlay').onclick = () => {
     }
     const all = CHAPTERS.map(c => c.n), stars = all.reduce((a, c) => a + (save.stars[c] || 0), 0), total = all.reduce((a, c) => a + ((save.totals || {})[c] || 18), 0);
     ui.modal(`<h2>Feliz Natal! 🌟</h2>
-      <div class="presepio">${presepioSVG(all, 0, { pop: true })}</div>
+      <div class="presepio">${presepioSVG(ALL_PIECES, 0, { pop: true })}</div>
       <p style="text-align:center">Você completou toda a jornada, da Anunciação até a Noite Santa, e o seu presépio está completo.</p>
       <div class="fin-stats"><span>✦ 7/7 peças</span><span>★ ${stars}/${total} estrelas</span></div>
       <div class="cert-actions"><button class="btn" id="dlCard">Baixar meu cartão de Natal 🖼️</button><button class="btn ghost" id="replay1">Jogar um capítulo de novo</button></div>
@@ -253,16 +249,16 @@ $('bChapters').onclick = () => {
 $('bPresepio').onclick = () => {
   initAudio();
   ui.modal(`<h2>Meu Presépio</h2>
-    <p style="text-align:center;margin-top:0">Cada capítulo concluído traz uma peça. Na Noite Santa, o Menino Jesus chega à manjedoura.</p>
+    <p style="text-align:center;margin-top:0">Cada capítulo concluído traz peças novas. Na Noite Santa, o Menino Jesus chega à manjedoura.</p>
     <div class="presepio">${presepioSVG(save.pieces)}</div>
     <p class="pp-caption" style="text-align:center">${save.pieces.length} de 7 peças</p>
-    <div class="pieces">` + CHAPTERS.map(c => {
-      const got = save.pieces.includes(c.n);
-      return `<div class="piece ${got ? 'got' : ''}"><div class="ic">${got ? '✦' : '?'}</div><div class="n">${got ? c.piece : '???'}</div><div class="c">Capítulo ${c.n}</div></div>`;
+    <div class="pieces">` + CHAPTERS.flatMap(c => c.pieces).map(p => {
+      const got = save.pieces.includes(p);
+      return `<div class="piece ${got ? 'got' : ''}"><div class="ic">${got ? '✦' : '?'}</div><div class="n">${got ? PIECE_NAMES[p] : '???'}</div><div class="c">Capítulo ${pieceChapter(p)}</div></div>`;
     }).join('') + `</div>`);
 };
 const HOW = `<h2>Regras do jogo</h2>
-  <p>Você é a <b>anjinha mensageira</b>, enviada do Céu para ajudar a preparar a chegada de Jesus. São 7 capítulos, da Anunciação à Noite Santa.</p>
+  <p>Você é a <b>anjinha mensageira</b>, enviada do Céu para ajudar a preparar a chegada de Jesus. São 3 capítulos: a Anunciação, a Visitação a Santa Isabel e o Nascimento de Jesus.</p>
   <h3>Objetivo</h3>
   <ul class="rules">
     <li>Cada capítulo tem <b>missões</b> (lista no canto de cima). Cumpra todas para a história continuar.</li>

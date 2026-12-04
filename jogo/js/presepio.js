@@ -1,6 +1,6 @@
-// O presépio desenhado (SVG): cada capítulo concluído coloca uma peça no lugar.
+// O presépio desenhado (SVG): cada capítulo concluído coloca algumas peças no lugar.
 // Também monta o cartão de Natal final para baixar (PNG).
-import { CHAPTERS } from './chapters.js';
+import { ALL_PIECES } from './chapters.js';
 
 const face = (x, y, r, skin = '#f2c9a8', hair = '#5a3424', o = {}) => `
   <circle cx="${x}" cy="${y}" r="${r}" fill="${skin}"/>
@@ -10,7 +10,7 @@ const face = (x, y, r, skin = '#f2c9a8', hair = '#5a3424', o = {}) => `
   <path d="M${x - r * 0.2} ${y + r * 0.45} q${r * 0.2} ${r * 0.2} ${r * 0.4} 0" stroke="#9a4a4a" stroke-width="${r * 0.08}" fill="none" stroke-linecap="round"/>
   <circle cx="${x - r * 0.62}" cy="${y + r * 0.4}" r="${r * 0.16}" fill="#ff9a8f" opacity=".5"/><circle cx="${x + r * 0.62}" cy="${y + r * 0.4}" r="${r * 0.16}" fill="#ff9a8f" opacity=".5"/>`;
 
-// desenho de cada peça (capítulo → SVG)
+// desenho de cada peça (número da peça → SVG)
 const PIECES = {
   1: () => `<g>
     <ellipse cx="120" cy="118" rx="34" ry="14" fill="#fff" opacity=".9" transform="rotate(-25 120 118)"/><ellipse cx="176" cy="118" rx="34" ry="14" fill="#fff" opacity=".9" transform="rotate(25 176 118)"/>
@@ -53,13 +53,13 @@ const PIECES = {
     <ellipse cx="320" cy="270" rx="11" ry="3" fill="none" stroke="#ffd75e" stroke-width="2.5"/></g>`,
 };
 
-// presépio completo ou parcial; `fresh` = capítulo cuja peça acabou de chegar
+// presépio completo ou parcial; `fresh` = peça (ou lista de peças) que acabou de chegar
 export function presepioSVG(pieces = [], fresh = 0, opts = {}) {
   const has = n => pieces.includes(n);
+  const isFresh = n => (Array.isArray(fresh) ? fresh.includes(n) : n === fresh);
   const order = [6, 4, 5, 7, 2, 3, 1];
   const parts = order.map(n => {
-    const c = CHAPTERS[n - 1];
-    if (has(n)) return `<g class="pp ${n === fresh ? 'fresh' : ''} ${opts.pop ? 'pop' : ''}" style="animation-delay:${opts.pop ? order.indexOf(n) * 0.35 : 0}s">${PIECES[n]()}</g>`;
+    if (has(n)) return `<g class="pp ${isFresh(n) ? 'fresh' : ''} ${opts.pop ? 'pop' : ''}" style="animation-delay:${opts.pop ? order.indexOf(n) * 0.35 : 0}s">${PIECES[n]()}</g>`;
     return `<g class="pp ghost" opacity=".13">${PIECES[n]()}</g>`;
   }).join('');
   const stars = Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 137) % 600}" cy="${(i * 71) % 150}" r="${i % 3 ? 1.2 : 2}" fill="#fff8e6" opacity="${0.4 + (i % 4) * 0.15}"/>`).join('');
@@ -92,7 +92,7 @@ export async function christmasCardPNG({ name = '', stars = 0, total = 0 }) {
   g.textAlign = 'center'; g.fillStyle = '#ffd36b'; g.font = '700 120px "Mountains of Christmas", serif';
   g.fillText('Feliz Natal!', W / 2, 190);
   const img = new Image();
-  const svg = presepioSVG(CHAPTERS.map(ch => ch.n));
+  const svg = presepioSVG(ALL_PIECES);
   await new Promise(res => { img.onload = res; img.onerror = res; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
   try { g.drawImage(img, 60, 240, 960, 640); } catch (e) { /* sem imagem */ }
   g.fillStyle = '#fff8e6'; g.font = '600 44px Fredoka, sans-serif';
