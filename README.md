@@ -31,7 +31,8 @@ voando por Nazaré, pelas montanhas da Judeia e por Belém em **3 capítulos**:<
 - 🕯️ **Coroa do Advento:** as velas do menu acendem conforme você avança na história.
 - 🎁 **Presépio:** cada capítulo concluído traz peças novas para o seu presépio (7 peças ao todo).
 - 💾 **Progresso salvo** no próprio aparelho, sem conta e sem login.
-- 🌐 **Português ou inglês:** o botão “English” no menu inicial traduz o jogo inteiro (falas, missões, cartões e o cartão de Natal).
+- 🌐 **Português ou inglês:** em **Regras e opções**, no menu inicial, o botão “English” traduz o jogo inteiro (falas, missões, cartões e o cartão de Natal).
+- 🧭 **Menu simples, com 3 botões:** jogar, **Capítulos e presépio** e **Regras e opções** (som, modo daltônico, idioma e regras). Depois de zerar, o primeiro vira **Jogar tudo de novo**.
 
 <div align="center">
 <img src="docs/readme/cap1-voo.jpg" alt="A anjinha voando sobre Nazaré nevada ao entardecer" width="68%">
@@ -161,7 +162,7 @@ Ao terminar o Nascimento de Jesus, o presépio fica completo com as 7 peças. O 
 
 ## ♿ Acessibilidade
 
-- **Modo daltônico** com correção de cores para deuteranopia, protanopia e tritanopia, mais contornos reforçados na interface (no menu e na pausa).
+- **Modo daltônico** com correção de cores para deuteranopia, protanopia e tritanopia, mais contornos reforçados na interface (em Regras e opções, no menu e na pausa).
 - **Diálogos legíveis**, que avançam com toque, clique, `Enter`, `Espaço` ou `E`.
 - **Controles próprios para celular**, com joystick e botão de asas.
 - **Sem derrota:** dá para jogar no seu ritmo, com dicas sempre disponíveis.
@@ -178,7 +179,7 @@ Ao terminar o Nascimento de Jesus, o presépio fica completo com as 7 peças. O 
 
 ```
 estrela-de-belem/
-├── index.html            # site de divulgação (em construção)
+├── index.html            # abre o jogo direto
 ├── serve.py              # servidor local sem cache
 └── jogo/
     ├── index.html        # telas, HUD e controles

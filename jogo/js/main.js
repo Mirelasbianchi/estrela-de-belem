@@ -7,7 +7,7 @@ import { input, initInput, pollInput, consume } from './input.js';
 import { ui, wreathSVG } from './ui.js';
 import { initAudio, sfx, startMusic, stopMusic, setSound } from './audio.js';
 import { save, persist } from './save.js';
-import { CHAPTERS, LAST, ALL_PIECES, PIECE_NAMES, pieceChapter, litCandles, christLit } from './chapters.js';
+import { CHAPTERS, LAST, litCandles, christLit } from './chapters.js';
 import { presepioSVG, downloadCard } from './presepio.js';
 import { i18n, tr, trDom, isEN } from './i18n.js';
 i18n.lang = save.lang === 'en' ? 'en' : 'pt';
@@ -204,63 +204,69 @@ function renderMenu() {
   $('wreathCaption').textContent = n === 0 ? 'Coroa do Advento · conclua capítulos para acender as velas'
     : `Coroa do Advento · ${n} de 4 velas acesas`;
   const done = journeyDone();
-  $('bPlay').textContent = done ? 'Ver meu presépio ✦' : save.completed.length ? 'Continuar a jornada' : 'Começar a jornada';
+  $('bPlay').textContent = done ? 'Jogar tudo de novo ↻' : save.completed.length ? 'Continuar a jornada' : 'Começar a jornada';
   $('menuDone').classList.toggle('hidden', !done);
-  $('bSound').classList.toggle('off', !save.sound);
-  $('bLang').textContent = isEN() ? '🌐 Português' : '🌐 English';
   trDom($('menu'));
 }
 
-// ---------- Menus ----------
+// ---------- Menu: 3 botões ----------
+// 1. Jogar (começar, continuar ou, depois de zerar, jogar tudo de novo desde o capítulo 1)
+// 2. Capítulos e presépio (lista de capítulos, presépio, estrelas e cartão de Natal)
+// 3. Regras e opções (som, modo daltônico, idioma e regras do jogo)
 function nextChapter() {
   for (const c of CHAPTERS) if (c.ready && !save.completed.includes(c.n)) return c.n;
   return null;
 }
-$('bPlay').onclick = () => {
-  const n = nextChapter();
-  if (n) playChapter(n);
-  else {
-    initAudio();
-    const soon = CHAPTERS.find(c => !c.ready);
-    if (soon) {
-      ui.modal(`<h2>Até aqui, tudo concluído!</h2>
-        <p>Você terminou todos os capítulos disponíveis. O <b>Capítulo ${soon.n} · ${soon.title}</b> chega em breve.</p>
-        <p>Enquanto isso, que tal voltar e encontrar todas as estrelas escondidas?</p>`);
-      return;
-    }
-    const all = CHAPTERS.map(c => c.n), stars = all.reduce((a, c) => a + (save.stars[c] || 0), 0), total = all.reduce((a, c) => a + ((save.totals || {})[c] || 18), 0);
-    ui.modal(`<h2>Feliz Natal! 🌟</h2>
-      <div class="presepio">${presepioSVG(ALL_PIECES, 0, { pop: true })}</div>
-      <p style="text-align:center">Você completou toda a jornada, da Anunciação até a Noite Santa, e o seu presépio está completo.</p>
-      <div class="fin-stats"><span>✦ 7/7 peças</span><span>★ ${stars}/${total} estrelas</span></div>
-      <div class="cert-actions"><button class="btn" id="dlCard">Baixar meu cartão de Natal 🖼️</button><button class="btn ghost" id="replay1">Jogar um capítulo de novo</button></div>
-      <p style="text-align:center"><small>${stars < total ? `Faltam ${total - stars} estrelas escondidas. Elas estão esperando por você!` : 'Você achou todas as estrelas! 🌟'}</small></p>`);
-    $('replay1').onclick = () => $('bChapters').onclick();
-    $('dlCard').onclick = async () => { const b = $('dlCard'); b.disabled = true; b.textContent = 'Preparando...'; await downloadCard({ name: save.name || '', stars, total }); b.disabled = false; b.textContent = 'Baixar de novo 🖼️'; };
-  }
-};
-$('bChapters').onclick = () => {
+$('bPlay').onclick = () => playChapter(nextChapter() || 1);
+
+function journeyModal() {
   initAudio();
-  ui.modal(`<h2>Capítulos</h2>` + CHAPTERS.map(c => {
-    const done = save.completed.includes(c.n);
+  const done = journeyDone();
+  const all = CHAPTERS.map(c => c.n), stars = all.reduce((a, c) => a + (save.stars[c] || 0), 0), total = all.reduce((a, c) => a + ((save.totals || {})[c] || 18), 0);
+  const chaps = CHAPTERS.map(c => {
+    const ok = save.completed.includes(c.n);
     const unlocked = c.ready && (c.n === 1 || save.completed.includes(c.n - 1));
-    const st = done ? `✓ ${save.stars[c.n] || 0} ★` : unlocked ? 'Jogar ▶' : c.ready ? '🔒' : 'Em breve';
+    const st = ok ? `✓ ${save.stars[c.n] || 0} ★` : unlocked ? 'Jogar ▶' : '🔒';
     return `<div class="chap ${unlocked ? 'ready' : 'locked'}" data-n="${unlocked ? c.n : ''}">
       <div class="num">${c.n}</div><div class="info"><div class="t">${c.title}</div><div class="s">${c.place} · ${c.ref}</div></div><div class="st">${st}</div></div>`;
-  }).join(''));
-  document.querySelectorAll('.chap.ready').forEach(el => el.onclick = () => playChapter(+el.dataset.n));
-};
-$('bPresepio').onclick = () => {
-  initAudio();
-  ui.modal(`<h2>Meu Presépio</h2>
-    <p style="text-align:center;margin-top:0">Cada capítulo concluído traz peças novas. Na Noite Santa, o Menino Jesus chega à manjedoura.</p>
-    <div class="presepio">${presepioSVG(save.pieces)}</div>
+  }).join('');
+  ui.modal(`<h2>${done ? 'Feliz Natal! 🌟' : 'Capítulos e presépio'}</h2>
+    <div class="presepio">${presepioSVG(save.pieces, 0, done ? { pop: true } : {})}</div>
     <p class="pp-caption" style="text-align:center">${save.pieces.length} de 7 peças</p>
-    <div class="pieces">` + CHAPTERS.flatMap(c => c.pieces).map(p => {
-      const got = save.pieces.includes(p);
-      return `<div class="piece ${got ? 'got' : ''}"><div class="ic">${got ? '✦' : '?'}</div><div class="n">${got ? PIECE_NAMES[p] : '???'}</div><div class="c">Capítulo ${pieceChapter(p)}</div></div>`;
-    }).join('') + `</div>`);
-};
+    ${done ? `<p style="text-align:center">Você completou toda a jornada, da Anunciação até a Noite Santa, e o seu presépio está completo.</p>
+      <div class="fin-stats"><span>✦ 7/7 peças</span><span>★ ${stars}/${total} estrelas</span></div>
+      <div class="cert-actions"><button class="btn ghost" id="dlCard">Baixar meu cartão de Natal 🖼️</button></div>
+      <p style="text-align:center"><small>${stars < total ? `Faltam ${total - stars} estrelas escondidas. Elas estão esperando por você!` : 'Você achou todas as estrelas! 🌟'}</small></p>`
+    : `<p style="text-align:center;margin-top:0"><small>Cada capítulo concluído traz peças novas. Na Noite Santa, o Menino Jesus chega à manjedoura.</small></p>`}
+    <h3>Capítulos</h3>${chaps}`);
+  document.querySelectorAll('.chap.ready').forEach(el => el.onclick = () => playChapter(+el.dataset.n));
+  if (done) $('dlCard').onclick = async () => { const b = $('dlCard'); b.disabled = true; b.textContent = tr('Preparando...'); await downloadCard({ name: save.name || '', stars, total }); b.disabled = false; b.textContent = tr('Baixar de novo 🖼️'); };
+}
+$('bJourney').onclick = journeyModal;
+
+function optionsModal() {
+  initAudio();
+  const inMenu = mode === 'menu';
+  ui.modal(`<h2>Opções</h2>
+    <div class="opt-buttons">
+      <button class="btn ghost small" id="oSound"></button>
+      <button class="btn ghost small" id="oCB"></button>
+      ${inMenu ? '<button class="btn ghost small" id="oLang" lang="en"></button>' : ''}
+    </div>` + (isEN() ? HOW_EN : HOW));
+  const labels = () => {
+    $('oSound').textContent = tr('Som: ' + (save.sound ? 'ligado' : 'desligado'));
+    $('oCB').textContent = tr(cbLabel());
+    if (inMenu) $('oLang').textContent = isEN() ? '🌐 Português' : '🌐 English';
+  };
+  labels();
+  $('oSound').onclick = () => { save.sound = !save.sound; setSound(save.sound); persist(); labels(); };
+  $('oCB').onclick = () => { cycleCB(); labels(); };
+  if (inMenu) $('oLang').onclick = () => {
+    i18n.lang = isEN() ? 'pt' : 'en'; save.lang = i18n.lang; persist();
+    applyLang(); renderMenu(); optionsModal();
+  };
+}
+$('bOptions').onclick = optionsModal;
 const HOW = `<h2>Regras do jogo</h2>
   <p>Você é a <b>anjinha mensageira</b>, enviada do Céu para ajudar a preparar a chegada de Jesus. São 3 capítulos: a Anunciação, a Visitação a Santa Isabel e o Nascimento de Jesus.</p>
   <h3>Objetivo</h3>
@@ -284,7 +290,7 @@ const HOW = `<h2>Regras do jogo</h2>
   <h3>No celular</h3>
   <p>Arraste o dedo no <b>lado esquerdo</b> da tela para andar e virar, ou arraste no <b>lado direito</b> para virar. O botão de <b>asas</b> pula e voa (cada toque sobe mais; segure para planar). Quando aparecer um botão dourado, toque nele para conversar.</p>
   <h3>Botões</h3>
-  <p><b>?</b> abre estas regras · <b>💡</b> dá uma dica da missão atual · <b>❚❚</b> pausa. O <b>modo daltônico</b> fica no menu e na pausa.</p>`;
+  <p><b>?</b> abre estas regras · <b>💡</b> dá uma dica da missão atual · <b>❚❚</b> pausa. Som, <b>modo daltônico</b> e idioma ficam em <b>Regras e opções</b>, no menu e na pausa.</p>`;
 const HOW_EN = `<h2>Game rules</h2>
   <p>You are the <b>little messenger angel</b>, sent from Heaven to help prepare for the coming of Jesus. There are 3 chapters: the Annunciation, the Visitation to Saint Elizabeth and the Birth of Jesus.</p>
   <h3>Goal</h3>
@@ -308,8 +314,7 @@ const HOW_EN = `<h2>Game rules</h2>
   <h3>On a phone</h3>
   <p>Drag your finger on the <b>left side</b> of the screen to walk and turn, or drag on the <b>right side</b> to look around. The <b>wings</b> button jumps and flies (each tap goes higher; hold to glide). When a golden button appears, tap it to talk.</p>
   <h3>Buttons</h3>
-  <p><b>?</b> opens these rules · <b>💡</b> gives a hint for the current mission · <b>❚❚</b> pauses. <b>Color-blind mode</b> is in the menu and in the pause screen.</p>`;
-$('bHow').onclick = () => ui.modal(isEN() ? HOW_EN : HOW);
+  <p><b>?</b> opens these rules · <b>💡</b> gives a hint for the current mission · <b>❚❚</b> pauses. Sound, <b>color-blind mode</b> and language are in <b>Rules and options</b>, in the menu and in the pause screen.</p>`;
 let modalPaused = false;
 $('modalClose').onclick = () => { ui.hide('modal'); if (modalPaused) { modalPaused = false; mode = 'play'; actBlock = time + 0.3; } };
 $('bRules').onclick = () => { if (mode !== 'play') return; mode = 'pause'; modalPaused = true; ui.modal(isEN() ? HOW_EN : HOW); };
@@ -335,42 +340,32 @@ for (const k of ['prot', 'deut', 'trit']) {
   }
   document.getElementById('m-' + k).setAttribute('values', out.join(' ') + ' 0 0 0 1 0');
 }
+const cbLabel = () => 'Modo daltônico: ' + CB.find(c => c[0] === (save.cb || 'off'))[1];
 function applyCB() {
-  const k = save.cb || 'off', label = 'Modo daltônico: ' + CB.find(c => c[0] === k)[1];
+  const k = save.cb || 'off';
   $('c').style.filter = k === 'off' ? '' : `url(#cb-${k})`;
   document.body.classList.toggle('cb', k !== 'off');
-  $('bCB').textContent = tr(label); $('pCB').textContent = tr(label);
 }
 const cycleCB = () => { const i = CB.findIndex(c => c[0] === (save.cb || 'off')); save.cb = CB[(i + 1) % CB.length][0]; persist(); applyCB(); };
-$('bCB').onclick = cycleCB; $('pCB').onclick = cycleCB;
 applyCB();
 
-// Idioma: português ou inglês (botão no menu inicial)
+// Idioma: português ou inglês (em Regras e opções, no menu inicial)
 function applyLang() {
   document.documentElement.lang = isEN() ? 'en' : 'pt-BR';
   document.title = tr('A Estrela de Belém · Jogo');
   trDom(document.body);
   applyCB();
 }
-$('bLang').onclick = () => {
-  initAudio();
-  i18n.lang = isEN() ? 'pt' : 'en'; save.lang = i18n.lang; persist();
-  applyLang(); renderMenu();
-};
 applyLang();
-$('bSound').onclick = () => {
-  initAudio(); save.sound = !save.sound; setSound(save.sound); persist(); renderMenu();
-};
 
 // Pausa
 function pause() {
   if (mode !== 'play') return;
-  mode = 'pause'; $('pSound').textContent = tr('Som: ' + (save.sound ? 'ligado' : 'desligado')); trDom($('pause')); ui.show('pause');
+  mode = 'pause'; trDom($('pause')); ui.show('pause');
 }
 $('bPause').onclick = pause;
 $('pResume').onclick = () => { ui.hide('pause'); mode = 'play'; actBlock = time + 0.3; };
-$('pSound').onclick = () => { save.sound = !save.sound; setSound(save.sound); persist(); $('pSound').textContent = tr('Som: ' + (save.sound ? 'ligado' : 'desligado')); };
-$('pHow').onclick = () => ui.modal(isEN() ? HOW_EN : HOW);
+$('pOpt').onclick = optionsModal;
 $('pMenu').onclick = async () => {
   ui.hide('pause'); if (ui._cleanup) ui._cleanup(); ui.hide('card'); ui.hide('titlecard');
   stopMusic(); startMusic();
